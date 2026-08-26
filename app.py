@@ -1,7 +1,10 @@
 from flask import Flask, jsonify, request, send_from_directory
 from yt_dlp import YoutubeDL
+import os
 
-app = Flask(__name__, static_folder=".", static_url_path="")
+app = Flask(__name__, static_folder=None)
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 # =========================================
@@ -10,17 +13,21 @@ app = Flask(__name__, static_folder=".", static_url_path="")
 
 @app.route("/")
 def home():
-    return send_from_directory(".", "index.html")
+    return send_from_directory(BASE_DIR, "index.html")
 
 
+# CSS - aceita /style.css e /static/style.css
 @app.route("/style.css")
+@app.route("/static/style.css")
 def style():
-    return send_from_directory(".", "style.css")
+    return send_from_directory(BASE_DIR, "style.css")
 
 
+# JS - aceita /script.js e /static/script.js
 @app.route("/script.js")
+@app.route("/static/script.js")
 def script():
-    return send_from_directory(".", "script.js")
+    return send_from_directory(BASE_DIR, "script.js")
 
 
 # =========================================
@@ -28,7 +35,6 @@ def script():
 # =========================================
 
 def format_duration(seconds):
-
     if not seconds:
         return "--:--"
 
@@ -143,18 +149,10 @@ def status():
 
 if __name__ == "__main__":
 
-    print("")
-    print("====================================")
-    print("       SAVASSI MUSIC - SERVER")
-    print("====================================")
-    print("")
-    print("Servidor iniciado.")
-    print("Acesse:")
-    print("http://127.0.0.1:5000")
-    print("")
+    port = int(os.environ.get("PORT", 5000))
 
     app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=True
+        host="0.0.0.0",
+        port=port,
+        debug=False
     )
